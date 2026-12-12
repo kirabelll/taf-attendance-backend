@@ -1,8 +1,8 @@
-import { useLocation, Link } from "react-router-dom";
+import { useLocation, Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Clock, Users, BarChart3, MonitorSpeaker,
   Settings, LogOut, Menu, X, Bell, Sun, Moon, ChevronRight, ClipboardList, ClipboardCheck, CalendarDays, ScanLine,
-  Fingerprint, Shield, UserCog
+  Fingerprint, Shield, UserCog, User, Search, ChevronDown
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { useTheme } from "@/hooks/useTheme";
@@ -10,8 +10,13 @@ import { notifications } from "@/lib/mockData";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import ConnectionStatus from "@/components/ConnectionStatus";
+import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Administrator",
@@ -22,11 +27,11 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 const ROLE_COLORS: Record<string, string> = {
-  admin: "bg-purple-100 text-purple-800",
-  manager: "bg-blue-100 text-blue-800",
-  hr: "bg-green-100 text-green-800",
-  employee: "bg-gray-100 text-gray-800",
-  viewer: "bg-slate-100 text-slate-800",
+  admin: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
+  manager: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
+  hr: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+  employee: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300",
+  viewer: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300",
 };
 
 const getBaseNavItems = () => [
@@ -46,11 +51,18 @@ const getAdminNavItems = () => [
   { label: "User Management", icon: UserCog, path: "/users", roles: ["admin"] },
 ];
 
+const navSections = [
+  { title: "Main", items: getBaseNavItems() },
+  { title: "Administration", items: getAdminNavItems() },
+];
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [headerSearch, setHeaderSearch] = useState("");
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Get current user from localStorage
   const user = useMemo(() => {
@@ -69,15 +81,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const userInitials = userName.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
 
   // Filter nav items based on user role
-  const baseNavItems = useMemo(() =>
-    getBaseNavItems().filter(item => item.roles.includes(userRole)),
+  const filteredSections = useMemo(() =>
+    navSections.map(section => ({
+      ...section,
+      items: section.items.filter(item => item.roles.includes(userRole))
+    })).filter(section => section.items.length > 0),
     [userRole]
   );
 
-  const adminNavItems = useMemo(() =>
-    getAdminNavItems().filter(item => item.roles.includes(userRole)),
-    [userRole]
-  );
+  const handleLogout = () => {
+    localStorage.removeItem("attendance_access_token");
+    localStorage.removeItem("attendance_user");
+    navigate("/login");
+  };
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
@@ -99,88 +115,77 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         `}
       >
         {/* Logo */}
-        <div className={`flex items-center gap-3 px-4 py-5 border-b border-sidebar-border ${sidebarOpen ? "" : "justify-center"}`}>
+        <div className={`flex items-center gap-3 px-4 py-4 border-b border-sidebar-border ${sidebarOpen ? "" : "justify-center"}`}>
           <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary flex-shrink-0 shadow-primary">
             <Fingerprint className="w-5 h-5 text-primary-foreground" />
           </div>
           {sidebarOpen && (
-            <div>
-              <p className="text-sm font-bold text-sidebar-accent-foreground leading-none">AttendMS</p>
-              <p className="text-xs text-sidebar-foreground mt-0.5">Management System</p>
+            <div className="overflow-hidden">
+              <p className="text-sm font-bold text-sidebar-accent-foreground leading-none truncate">AttendMS</p>
+              <p className="text-xs text-sidebar-foreground mt-0.5 truncate">Management System</p>
             </div>
           )}
         </div>
 
-        {/* Nav - Main Items */}
-        <nav className="flex-1 px-2 py-4 space-y-1 overflow-y-auto">
-          {baseNavItems.map(({ label, icon: Icon, path }) => {
-            const active = location.pathname === path;
-            return (
-              <Link
-                key={path}
-                to={path}
-                onClick={() => setMobileSidebarOpen(false)}
-                className={`
-                  flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group
-                  ${active
-                    ? "bg-primary text-primary-foreground shadow-primary"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                  }
-                  ${!sidebarOpen ? "justify-center" : ""}
-                `}
-                title={!sidebarOpen ? label : undefined}
-              >
-                <Icon className="w-5 h-5 flex-shrink-0" />
-                {sidebarOpen && (
-                  <span className="text-sm font-medium truncate">{label}</span>
-                )}
-                {sidebarOpen && active && (
-                  <ChevronRight className="w-4 h-4 ml-auto flex-shrink-0" />
-                )}
-              </Link>
-            );
-          })}
-
-          {/* Admin section separator */}
-          {adminNavItems.length > 0 && sidebarOpen && (
-            <div className="pt-4 pb-2 px-3">
-              <p className="text-xs font-semibold text-sidebar-foreground/60 uppercase tracking-wider">Administration</p>
+        {/* Search in sidebar (collapsed) */}
+        {sidebarOpen && (
+          <div className="px-3 py-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Search..."
+                className="pl-9 h-9 text-sm"
+                onChange={(e) => setHeaderSearch(e.target.value)}
+              />
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Nav - Admin Items */}
-          {adminNavItems.map(({ label, icon: Icon, path }) => {
-            const active = location.pathname === path;
-            return (
-              <Link
-                key={path}
-                to={path}
-                onClick={() => setMobileSidebarOpen(false)}
-                className={`
-                  flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group
-                  ${active
-                    ? "bg-primary text-primary-foreground shadow-primary"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                  }
-                  ${!sidebarOpen ? "justify-center" : ""}
-                `}
-                title={!sidebarOpen ? label : undefined}
-              >
-                <Icon className="w-5 h-5 flex-shrink-0" />
-                {sidebarOpen && (
-                  <span className="text-sm font-medium truncate">{label}</span>
-                )}
-                {sidebarOpen && active && (
-                  <ChevronRight className="w-4 h-4 ml-auto flex-shrink-0" />
-                )}
-              </Link>
-            );
-          })}
+        {/* Nav Sections */}
+        <nav className="flex-1 px-2 py-2 space-y-4 overflow-y-auto">
+          {filteredSections.map((section, sectionIndex) => (
+            <div key={section.title} className="space-y-1">
+              {sidebarOpen && (
+                <div className="px-3 pb-1">
+                  <p className="text-xs font-semibold text-sidebar-foreground/60 uppercase tracking-wider">
+                    {section.title}
+                  </p>
+                </div>
+              )}
+              {section.items.map(({ label, icon: Icon, path }) => {
+                const active = location.pathname === path;
+                return (
+                  <Link
+                    key={path}
+                    to={path}
+                    onClick={() => setMobileSidebarOpen(false)}
+                    className={`
+                      flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group
+                      ${active
+                        ? "bg-primary text-primary-foreground shadow-primary"
+                        : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                      }
+                      ${!sidebarOpen ? "justify-center" : ""}
+                    `}
+                    title={!sidebarOpen ? label : undefined}
+                  >
+                    <Icon className="w-5 h-5 flex-shrink-0" />
+                    {sidebarOpen && (
+                      <span className="text-sm font-medium truncate">{label}</span>
+                    )}
+                    {sidebarOpen && active && (
+                      <ChevronRight className="w-4 h-4 ml-auto flex-shrink-0" />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
-        {/* User Role Badge */}
-        {sidebarOpen && (
-          <div className="px-4 py-2 border-t border-sidebar-border">
+        {/* User Role Badge & Collapse toggle */}
+        <div className="p-3 border-t border-sidebar-border space-y-3">
+          {sidebarOpen && (
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-muted-foreground" />
               <Badge
@@ -190,56 +195,61 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 {ROLE_LABELS[userRole] || userRole}
               </Badge>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Logout */}
-        <div className="px-2 py-4 border-t border-sidebar-border">
-          <Link
-            to="/login"
-            onClick={() => {
-              localStorage.removeItem("attendance_access_token");
-              localStorage.removeItem("attendance_user");
-            }}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all ${!sidebarOpen ? "justify-center" : ""}`}
+          {/* Collapse toggle (desktop) */}
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
           >
-            <LogOut className="w-5 h-5 flex-shrink-0" />
-            {sidebarOpen && <span className="text-sm font-medium">Logout</span>}
-          </Link>
-        </div>
+            {sidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {sidebarOpen && <span className="text-sm font-medium">Collapse</span>}
+          </button>
 
-        {/* Collapse toggle (desktop) */}
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="hidden lg:flex items-center justify-center w-full py-3 border-t border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
-        >
-          {sidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-        </button>
+          {/* Logout */}
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+          >
+            <LogOut className="w-4 h-4 flex-shrink-0" />
+            {sidebarOpen && <span className="text-sm font-medium">Logout</span>}
+          </button>
+        </div>
       </aside>
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Header */}
         <header className="flex items-center justify-between h-16 px-4 md:px-6 bg-card border-b border-border flex-shrink-0">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4 flex-1">
             <button
               onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
               className="lg:hidden p-2 rounded-lg hover:bg-muted transition-colors"
             >
               <Menu className="w-5 h-5 text-foreground" />
             </button>
-            <div>
-              <h1 className="text-base font-semibold text-foreground">
-                {baseNavItems.find(n => n.path === location.pathname)?.label ??
-                 adminNavItems.find(n => n.path === location.pathname)?.label ??
-                 "Attendance Management"}
+
+            {/* Page title */}
+            <div className="hidden md:block">
+              <h1 className="text-lg font-semibold text-foreground">
+                {filteredSections.flatMap(s => s.items).find(n => n.path === location.pathname)?.label ?? "Attendance Management"}
               </h1>
-              <p className="text-xs text-muted-foreground hidden sm:block">
+              <p className="text-xs text-muted-foreground">
                 {new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
               </p>
             </div>
-            <div className="ml-4">
-              <ConnectionStatus />
+
+            {/* Global Search */}
+            <div className="hidden lg:flex flex-1 max-w-md mx-4">
+              <div className="relative w-full">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  value={headerSearch}
+                  onChange={(e) => setHeaderSearch(e.target.value)}
+                  placeholder="Search employees, departments..."
+                  className="pl-9 h-9 text-sm bg-muted/50 focus:bg-card"
+                />
+              </div>
             </div>
           </div>
 
@@ -254,6 +264,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 : <Moon className="w-4 h-4 text-foreground" />}
             </button>
 
+            {/* Connection Status */}
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50">
+              <ConnectionStatus />
+            </div>
+
             {/* Notifications */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -263,13 +278,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-80 p-0">
-                <div className="px-4 py-3 border-b border-border">
+                <div className="px-4 py-3 border-b border-border flex items-center justify-between">
                   <p className="text-sm font-semibold text-foreground">Notifications</p>
-                  <p className="text-xs text-muted-foreground">{notifications.length} new alerts</p>
+                  <Badge variant="outline" className="text-xs">{notifications.length}</Badge>
                 </div>
                 <div className="max-h-64 overflow-y-auto">
                   {notifications.map(n => (
-                    <DropdownMenuItem key={n.id} className="flex flex-col items-start gap-1 px-4 py-3 cursor-pointer">
+                    <DropdownMenuItem key={n.id} className="flex flex-col items-start gap-1 px-4 py-3 cursor-pointer hover:bg-muted/50">
                       <div className="flex items-center gap-2 w-full">
                         <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
                           n.type === "error" ? "bg-danger" : n.type === "warning" ? "bg-warning" : n.type === "success" ? "bg-success" : "bg-info"
@@ -284,27 +299,51 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     <p className="px-4 py-6 text-center text-sm text-muted-foreground">No new alerts</p>
                   )}
                 </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="px-4 py-2 text-center text-primary hover:bg-muted/50">
+                  View all notifications
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Avatar */}
-            <div className="flex items-center gap-2 pl-1">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-semibold flex-shrink-0">
-                {userInitials || "HR"}
-              </div>
-              <div className="hidden sm:block">
-                <p className="text-xs font-semibold text-foreground leading-none">{userName}</p>
-                <p className="text-xs text-muted-foreground">{userEmail}</p>
-              </div>
-              {sidebarOpen && (
-                <Badge
-                  variant="outline"
-                  className={`${ROLE_COLORS[userRole] || ROLE_COLORS.employee} text-xs hidden sm:inline-flex`}
-                >
-                  {ROLE_LABELS[userRole] || userRole}
-                </Badge>
-              )}
-            </div>
+            {/* User Menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-2 pl-1 pr-2 rounded-lg hover:bg-muted transition-colors">
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback className="text-xs font-semibold bg-primary text-primary-foreground">
+                      {userInitials || "HR"}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="hidden md:block text-left">
+                    <p className="text-xs font-semibold text-foreground leading-none">{userName}</p>
+                    <p className="text-xs text-muted-foreground">{userEmail}</p>
+                  </div>
+                  <ChevronDown className="w-4 h-4 text-muted-foreground hidden md:block" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 p-1">
+                <DropdownMenuLabel className="font-semibold">Account</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/settings" onClick={() => setMobileSidebarOpen(false)} className="flex items-center gap-2">
+                    <Settings className="w-4 h-4" />
+                    <span>Settings</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/settings" onClick={() => setMobileSidebarOpen(false)} className="flex items-center gap-2">
+                    <User className="w-4 h-4" />
+                    <span>Profile</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout} className="flex items-center gap-2 text-danger focus:text-danger">
+                  <LogOut className="w-4 h-4" />
+                  <span>Logout</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
 

@@ -78,7 +78,7 @@ Test connection to ZKBio Time server. Public endpoint (no auth required).
 {
   "success": true,
   "message": "BioTime connection successful",
-  "server": "http://172.16.10.250:8002"
+  "server": "http://172.16.21.250:8002"
 }
 ```
 
@@ -636,7 +636,7 @@ pip install -r requirements.txt
 
 2. Configure `.env` file with your ZKBio Time credentials:
 ```env
-BIOTIME_URL=http://172.16.10.250:8002
+BIOTIME_URL=http://172.16.21.250:8002
 BIOTIME_USERNAME=your_username
 BIOTIME_PASSWORD=your_password
 SECRET_KEY=your_strong_secret_key

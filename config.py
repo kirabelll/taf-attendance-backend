@@ -11,7 +11,7 @@ class Config:
     """Configuration class for attendance service"""
     
     # BioTime Configuration
-    BIOTIME_URL = os.getenv('BIOTIME_URL', 'http://172.16.10.250:8002')
+    BIOTIME_URL = os.getenv('BIOTIME_URL', 'http://172.16.21.250:8002')
     BIOTIME_USERNAME = os.getenv('BIOTIME_USERNAME', 'Kirubel')
     BIOTIME_PASSWORD = os.getenv('BIOTIME_PASSWORD', '12345678K')
     BIOTIME_API_VERSION = os.getenv('BIOTIME_API_VERSION', 'v1')

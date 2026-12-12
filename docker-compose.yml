@@ -41,8 +41,11 @@ services:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-taf_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-taf_attendance}
       - REDIS_URL=redis://redis:6379/0
       - SECRET_KEY=${SECRET_KEY}
-      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1,172.16.22.96}
       - DEBUG=${DEBUG:-False}
+      - BIOTIME_URL=${BIOTIME_URL:-http://172.16.21.250:8002}
+      - BIOTIME_USERNAME=${BIOTIME_USERNAME:-Kirubel}
+      - BIOTIME_PASSWORD=${BIOTIME_PASSWORD:-12345678K}
     volumes:
       - staticfiles:/app/staticfiles
       - mediafiles:/app/media
@@ -75,6 +78,9 @@ services:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-taf_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-taf_attendance}
       - REDIS_URL=redis://redis:6379/0
       - SECRET_KEY=${SECRET_KEY}
+      - BIOTIME_URL=${BIOTIME_URL:-http://172.16.21.250:8002}
+      - BIOTIME_USERNAME=${BIOTIME_USERNAME:-Kirubel}
+      - BIOTIME_PASSWORD=${BIOTIME_PASSWORD:-12345678K}
     volumes:
       - staticfiles:/app/staticfiles
       - mediafiles:/app/media
@@ -98,6 +104,9 @@ services:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-taf_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-taf_attendance}
       - REDIS_URL=redis://redis:6379/0
       - SECRET_KEY=${SECRET_KEY}
+      - BIOTIME_URL=${BIOTIME_URL:-http://172.16.21.250:8002}
+      - BIOTIME_USERNAME=${BIOTIME_USERNAME:-Kirubel}
+      - BIOTIME_PASSWORD=${BIOTIME_PASSWORD:-12345678K}
     volumes:
       - staticfiles:/app/staticfiles
       - mediafiles:/app/media

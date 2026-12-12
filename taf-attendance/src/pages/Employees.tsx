@@ -2,11 +2,20 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
 import { useEmployees, useAttendanceByDate, useSearchAttendance, useToday } from "@/hooks/useAttendanceData";
-import { Search, Filter, ChevronLeft, ChevronRight, X, Loader2, AlertCircle, CalendarDays, HeartPulse, Umbrella, Clock, User, MapPin, Briefcase, CheckCircle, AlertCircle as AlertCircleIcon, Phone, Mail, MapPin as MapPinIcon, IdCard, Fingerprint, Eye, Shield, ShieldCheck, Award, Calendar, FileText, Home, Building2, BadgeCheck } from "lucide-react";
+import { Search, Filter, ChevronLeft, ChevronRight, X, Loader2, AlertCircle, CalendarDays, HeartPulse, Umbrella, Clock, User, MapPin, Briefcase, CheckCircle, AlertCircle as AlertCircleIcon, Phone, Mail, MapPin as MapPinIcon, IdCard, Fingerprint, Eye, Shield, ShieldCheck, Award, Calendar, FileText, Home, Building2, BadgeCheck, List, Table2, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { apiService } from "@/lib/api";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 10;
 
 export default function Employees() {
   const today = useToday();
@@ -35,10 +44,37 @@ export default function Employees() {
   if (isEmployeesLoading || isAttendanceLoading) {
     return (
       <AppLayout>
-        <div className="flex items-center justify-center h-64">
-          <div className="flex items-center gap-2">
-            <Loader2 className="w-6 h-6 animate-spin" />
-            <span>Loading employees data...</span>
+        <div className="space-y-6 animate-fade-in">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Employees</h1>
+              <p className="text-sm text-muted-foreground mt-1">Manage and view employee attendance</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <Card className="xl:col-span-2 stat-card">
+              <CardContent className="p-5">
+                <div className="space-y-4">
+                  {[...Array(5)].map((_, i) => (
+                    <div key={i} className="flex items-center gap-4 p-4 bg-muted/50 rounded-lg">
+                      <Skeleton className="w-12 h-12 rounded-xl" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-1/4" />
+                        <Skeleton className="h-3 w-1/2" />
+                        <Skeleton className="h-3 w-3/4" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="stat-card">
+              <CardContent className="p-5">
+                <Skeleton className="h-4 w-1/3 mb-1" />
+                <Skeleton className="h-3 w-1/4 mb-4" />
+                <Skeleton className="h-48 w-full rounded-lg" />
+              </CardContent>
+            </Card>
           </div>
         </div>
       </AppLayout>
@@ -102,16 +138,16 @@ export default function Employees() {
     switch (status) {
       case "On Time":
       case "Present":
-        return "badge-present";
+        return "border-success text-success bg-success-subtle";
       case "Absent":
-        return "badge-absent";
+        return "border-danger text-danger bg-danger-subtle";
       case "Late":
-        return "badge-late";
+        return "border-warning text-warning bg-warning-subtle";
       case "Paid Leave":
       case "On Leave":
-        return "badge-leave";
+        return "border-info text-info bg-info-subtle";
       default:
-        return "badge-default";
+        return "border-muted text-muted-foreground bg-muted";
     }
   };
 
@@ -157,17 +193,6 @@ export default function Employees() {
     }
   };
 
-  // Helper function to get biometric status icon
-  const getBiometricIcon = (type: string) => {
-    switch (type) {
-      case 'fingerprint': return <Fingerprint className="w-3.5 h-3.5" />;
-      case 'face': return <Eye className="w-3.5 h-3.5" />;
-      case 'palm': return <Shield className="w-3.5 h-3.5" />;
-      case 'vl_face': return <Award className="w-3.5 h-3.5" />;
-      default: return <BadgeCheck className="w-3.5 h-3.5" />;
-    }
-  };
-
   // List View Item Component
   const EmployeeListItem = ({ record, index, isSelected, onClick }: {
     record: any;
@@ -188,7 +213,7 @@ export default function Employees() {
         className={`group flex items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${
           isSelected
             ? "border-primary/50 bg-primary/5 shadow-primary/10"
-            : "border-border/40 bg-card hover:border-primary/30 hover:bg-muted/30 hover:shadow-md"
+            : "border-border bg-card hover:border-primary/30 hover:bg-muted/30 hover:shadow-md"
         }`}
       >
         {/* Avatar */}
@@ -203,9 +228,10 @@ export default function Employees() {
               <p className="font-semibold text-foreground truncate">{record.full_name || "Unknown"}</p>
               <p className="text-xs font-mono text-muted-foreground">{record.employee_id}</p>
             </div>
-            <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium ${getStatusBadgeClass(status)} flex-shrink-0`}>
+            <Badge variant="outline" className={getStatusBadgeClass(status)}>
+              <Activity className="w-3 h-3 mr-1" />
               {status}
-            </span>
+            </Badge>
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
@@ -285,32 +311,37 @@ export default function Employees() {
           {employee && (
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               {employee.fingerprint && employee.fingerprint !== '-' && employee.fingerprint !== '0' && (
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-success-subtle text-success text-[10px] font-medium" title="Fingerprint enrolled">
+                <Badge variant="outline" className="border-success text-success bg-success-subtle gap-1 px-2 py-0.5">
                   <Fingerprint className="w-3 h-3" />
-                </span>
+                  Fingerprint
+                </Badge>
               )}
               {employee.face && employee.face !== '-' && employee.face !== '0' && (
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-primary-subtle text-primary text-[10px] font-medium" title="Face enrolled">
+                <Badge variant="outline" className="border-primary text-primary bg-primary-subtle gap-1 px-2 py-0.5">
                   <Eye className="w-3 h-3" />
-                </span>
+                  Face
+                </Badge>
               )}
               {employee.palm && employee.palm !== '-' && employee.palm !== '0' && (
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-info-subtle text-info text-[10px] font-medium" title="Palm enrolled">
+                <Badge variant="outline" className="border-info text-info bg-info-subtle gap-1 px-2 py-0.5">
                   <Shield className="w-3 h-3" />
-                </span>
+                  Palm
+                </Badge>
               )}
               {employee.vl_face && employee.vl_face !== 0 && employee.vl_face !== '0' && (
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-warning-subtle text-warning text-[10px] font-medium" title="Visual face enrolled">
+                <Badge variant="outline" className="border-warning text-warning bg-warning-subtle gap-1 px-2 py-0.5">
                   <Award className="w-3 h-3" />
-                </span>
+                  Visual Face
+                </Badge>
               )}
               {(!employee.fingerprint || employee.fingerprint === '-' || employee.fingerprint === '0') &&
                (!employee.face || employee.face === '-' || employee.face === '0') &&
                (!employee.palm || employee.palm === '-' || employee.palm === '0') &&
                (!employee.vl_face || employee.vl_face === 0 || employee.vl_face === '0') && (
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-muted text-muted-foreground text-[10px] font-medium" title="No biometrics enrolled">
+                <Badge variant="outline" className="border-muted text-muted-foreground bg-muted gap-1 px-2 py-0.5">
                   <ShieldCheck className="w-3 h-3" />
-                </span>
+                  No Biometrics
+                </Badge>
               )}
             </div>
           )}
@@ -324,7 +355,7 @@ export default function Employees() {
     );
   };
 
-  // Table View (original)
+  // Table View
   const EmployeeTableView = () => (
     <div className="overflow-x-auto -mx-1">
       <table className="w-full text-sm">
@@ -363,13 +394,13 @@ export default function Employees() {
                 </td>
                 <td className="py-3 px-2 text-xs text-muted-foreground">{r.date}</td>
                 <td className="py-3 px-2">
-                  <span className={
-                    r.status === "On Time" ? "badge-present" :
-                    r.status === "Absent" ? "badge-absent" : "badge-late"
+                  <Badge variant="outline" className={
+                    r.status === "On Time" ? "border-success text-success bg-success-subtle" :
+                    r.status === "Absent" ? "border-danger text-danger bg-danger-subtle" : "border-warning text-warning bg-warning-subtle"
                   }>
-                    <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                    <Activity className="w-3 h-3 mr-1" />
                     {r.status}
-                  </span>
+                  </Badge>
                 </td>
               </tr>
             );
@@ -385,8 +416,20 @@ export default function Employees() {
   return (
     <AppLayout>
       <div className="space-y-5 animate-fade-in">
-        {/* Header with Filters and View Toggle */}
-        <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Employees</h1>
+            <p className="text-sm text-muted-foreground mt-1">Manage and view employee attendance</p>
+          </div>
+          <Badge variant="outline" className="gap-1">
+            <Users className="w-3 h-3" />
+            {filtered.length} records
+          </Badge>
+        </div>
+
+        {/* Filters and View Toggle */}
+        <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -400,350 +443,377 @@ export default function Employees() {
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-muted-foreground" />
-            <select
-              value={dept}
-              onChange={e => { setDept(e.target.value); setPage(1); }}
-              className="h-10 px-3 rounded-lg border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-            >
-              {departments.map(d => <option key={d} value={d}>{d === "All" ? "All Departments" : d}</option>)}
-            </select>
+            <Select value={dept} onValueChange={e => { setDept(e); setPage(1); }}>
+              <SelectTrigger className="h-10 w-[180px]">
+                <SelectValue placeholder="All Departments" />
+              </SelectTrigger>
+              <SelectContent>
+                {departments.map(d => (
+                  <SelectItem key={d} value={d}>{d === "All" ? "All Departments" : d}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
-            <button
+            <Button
+              variant={viewMode === "list" ? "default" : "ghost"}
               onClick={() => setViewMode("list")}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                viewMode === "list" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-              }`}
+              className="px-3 py-1.5 gap-1"
             >
-              List
-            </button>
-            <button
+              <List className="w-4 h-4" />
+              <span className="hidden sm:inline">List</span>
+            </Button>
+            <Button
+              variant={viewMode === "table" ? "default" : "ghost"}
               onClick={() => setViewMode("table")}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                viewMode === "table" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-              }`}
+              className="px-3 py-1.5 gap-1"
             >
-              Table
-            </button>
+              <Table2 className="w-4 h-4" />
+              <span className="hidden sm:inline">Table</span>
+            </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
           {/* Employee List/Table */}
-          <div className="xl:col-span-2 stat-card">
-            <div className="flex items-center justify-between mb-4">
-              <p className="text-sm font-semibold text-foreground">
-                Employee Attendance — <span className="text-muted-foreground font-normal">{filtered.length} records</span>
-              </p>
-            </div>
-
-            {viewMode === "list" ? (
-              <div className="space-y-3">
-                {paginated.length > 0 ? (
-                  paginated.map((r, index) => (
-                    <EmployeeListItem
-                      record={r}
-                      index={index}
-                      isSelected={selectedEmployeeId === r.employee_id}
-                      onClick={() => setSelectedEmployeeId(r.employee_id)}
-                    />
-                  ))
+          <div className="xl:col-span-2">
+            <Card className="stat-card">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-sm font-semibold">Employee Attendance</CardTitle>
+                    <CardDescription className="text-xs">{filtered.length} records found</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-0">
+                {viewMode === "list" ? (
+                  <div className="space-y-2">
+                    {paginated.length > 0 ? (
+                      paginated.map((r, index) => (
+                        <EmployeeListItem
+                          record={r}
+                          index={index}
+                          isSelected={selectedEmployeeId === r.employee_id}
+                          onClick={() => setSelectedEmployeeId(r.employee_id)}
+                        />
+                      ))
+                    ) : (
+                      <div className="text-center py-12 text-muted-foreground">
+                        <Search className="mx-auto mb-2 w-8 h-8 text-muted-foreground/50" />
+                        <p>No records found</p>
+                      </div>
+                    )}
+                  </div>
                 ) : (
-                  <div className="text-center py-12 text-muted-foreground">
-                    <Search className="mx-auto mb-2 w-8 h-8 text-muted-foreground/50" />
-                    <p>No records found</p>
+                  <EmployeeTableView />
+                )}
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
+                    <p className="text-xs text-muted-foreground">
+                      Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length}
+                    </p>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setPage(p => Math.max(1, p - 1))}
+                        disabled={page === 1}
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </Button>
+                      {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                        const pageNum = i + 1;
+                        return (
+                          <Button
+                            key={pageNum}
+                            variant={page === pageNum ? "default" : "outline"}
+                            size="icon"
+                            onClick={() => setPage(pageNum)}
+                            className="w-8 h-8 text-xs"
+                          >
+                            {pageNum}
+                          </Button>
+                        );
+                      })}
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                        disabled={page === totalPages}
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
                 )}
-              </div>
-            ) : (
-              <EmployeeTableView />
-            )}
-
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
-                <p className="text-xs text-muted-foreground">
-                  Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length}
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setPage(p => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="p-1.5 rounded hover:bg-muted disabled:opacity-40 transition-colors"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                    const pageNum = i + 1;
-                    return (
-                      <button
-                        key={pageNum}
-                        onClick={() => setPage(pageNum)}
-                        className={`w-7 h-7 rounded text-xs font-medium transition-colors ${
-                          page === pageNum ? "bg-primary text-primary-foreground" : "hover:bg-muted text-foreground"
-                        }`}
-                      >
-                        {pageNum}
-                      </button>
-                    );
-                  })}
-                  <button
-                    onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                    className="p-1.5 rounded hover:bg-muted disabled:opacity-40 transition-colors"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            )}
+              </CardContent>
+            </Card>
           </div>
 
           {/* Employee Profile Panel */}
-          <div className="stat-card">
-            {selectedEmployee ? (
-              <div className="animate-fade-in">
-                <div className="flex items-center justify-between mb-4">
-                  <p className="text-sm font-semibold text-foreground">Employee Profile</p>
-                  <button onClick={() => setSelectedEmployeeId(null)} className="p-1 rounded hover:bg-muted">
-                    <X className="w-4 h-4 text-muted-foreground" />
-                  </button>
-                </div>
-                {/* Avatar */}
-                <div className="flex flex-col items-center text-center pb-4 border-b border-border">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground text-xl font-bold mb-3 shadow-primary">
-                    {getInitials(selectedEmployee.first_name, selectedEmployee.last_name, selectedEmployee.full_name)}
-                  </div>
-                  <p className="text-base font-bold text-foreground">{selectedEmployee.full_name}</p>
-                  <p className="text-sm text-muted-foreground">{selectedEmployee.position !== 'Not specified' ? selectedEmployee.position : 'Position not specified'}</p>
-                  <span className="mt-2 text-xs bg-primary-subtle text-primary px-2.5 py-1 rounded-full font-medium">
-                    {getDepartmentName(selectedEmployee.department)}
-                  </span>
-                  {selectedEmployee.area && selectedEmployee.area !== 'Unknown' && (
-                    <span className="mt-1 text-xs bg-info-subtle text-info px-2.5 py-1 rounded-full font-medium flex items-center gap-1">
-                      <MapPinIcon className="w-3 h-3" />
-                      {selectedEmployee.area}
-                    </span>
-                  )}
-                </div>
+          <div>
+            <Card className="stat-card">
+              {selectedEmployee ? (
+                <div className="animate-fade-in">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm font-semibold">Employee Profile</CardTitle>
+                      <Button variant="ghost" size="icon" onClick={() => setSelectedEmployeeId(null)}>
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="pt-0 space-y-4">
+                    {/* Avatar */}
+                    <div className="flex flex-col items-center text-center pb-4 border-b border-border">
+                      <Avatar className="h-16 w-16">
+                        <AvatarFallback className="text-xl font-bold bg-gradient-to-br from-primary to-primary-glow text-primary-foreground">
+                          {getInitials(selectedEmployee.first_name, selectedEmployee.last_name, selectedEmployee.full_name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <p className="text-base font-bold text-foreground mt-3">{selectedEmployee.full_name}</p>
+                      <p className="text-sm text-muted-foreground">{selectedEmployee.position !== 'Not specified' ? selectedEmployee.position : 'Position not specified'}</p>
+                      <Badge variant="outline" className="mt-2 text-xs">
+                        <Building2 className="w-3 h-3 mr-1" />
+                        {getDepartmentName(selectedEmployee.department)}
+                      </Badge>
+                      {selectedEmployee.area && selectedEmployee.area !== 'Unknown' && (
+                        <Badge variant="outline" className="mt-1 text-xs gap-1">
+                          <MapPinIcon className="w-3 h-3" />
+                          {selectedEmployee.area}
+                        </Badge>
+                      )}
+                    </div>
 
-                {/* Personal Information */}
-                <div className="py-4 space-y-2 border-b border-border">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Personal Information</p>
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    {[
-                      { label: "Employee ID", value: selectedEmployee.employee_id, icon: IdCard },
-                      { label: "Full Name", value: selectedEmployee.full_name, icon: User },
-                      { label: "Nickname", value: selectedEmployee.nickname || "—", icon: User },
-                      { label: "Gender", value: getGenderDisplay(selectedEmployee.gender), icon: User },
-                      { label: "Date of Birth", value: formatDate(selectedEmployee.birthday), icon: Calendar },
-                      { label: "Hire Date", value: formatDate(selectedEmployee.hire_date), icon: CalendarDays },
-                      { label: "Card No.", value: selectedEmployee.card_no || "—", icon: BadgeCheck },
-                      { label: "Nationality", value: selectedEmployee.national || "—", icon: Building2 },
-                    ].map(item => (
-                      <div key={item.label} className="flex items-center gap-2">
-                        <item.icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                        <span className="text-muted-foreground w-24 text-xs">{item.label}</span>
-                        <span className="font-medium text-foreground truncate">{item.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Contact Information */}
-                <div className="py-4 space-y-2 border-b border-border">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Contact Information</p>
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    {[
-                      { label: "Mobile", value: selectedEmployee.mobile || "—", icon: Phone },
-                      { label: "Office Phone", value: selectedEmployee.office_tel || "—", icon: Phone },
-                      { label: "Home Phone", value: selectedEmployee.contact_tel || "—", icon: Home },
-                      { label: "Email", value: selectedEmployee.email || "—", icon: Mail },
-                      { label: "Address", value: selectedEmployee.address || "—", icon: MapPinIcon },
-                      { label: "City", value: selectedEmployee.city || "—", icon: MapPinIcon },
-                      { label: "Postcode", value: selectedEmployee.postcode || "—", icon: MapPinIcon },
-                    ].map(item => (
-                      <div key={item.label} className="flex items-center gap-2 col-span-1">
-                        <item.icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                        <span className="text-muted-foreground w-24 text-xs">{item.label}</span>
-                        <span className="font-medium text-foreground truncate">{item.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Employment Details */}
-                <div className="py-4 space-y-2 border-b border-border">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Employment Details</p>
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    {[
-                      { label: "Department", value: getDepartmentName(selectedEmployee.department), icon: Briefcase },
-                      { label: "Position", value: selectedEmployee.position !== 'Not specified' ? selectedEmployee.position : "—", icon: Briefcase },
-                      { label: "Employee Type", value: selectedEmployee.emp_type || "—", icon: BadgeCheck },
-                      { label: "Verify Mode", value: selectedEmployee.verify_mode ? String(selectedEmployee.verify_mode) : "—", icon: Shield },
-                      { label: "Enroll SN", value: selectedEmployee.enroll_sn || "—", icon: FileText },
-                      { label: "Dev Privilege", value: selectedEmployee.dev_privilege ? String(selectedEmployee.dev_privilege) : "—", icon: ShieldCheck },
-                      { label: "App Status", value: selectedEmployee.app_status ? String(selectedEmployee.app_status) : "—", icon: Award },
-                      { label: "App Role", value: selectedEmployee.app_role ? String(selectedEmployee.app_role) : "—", icon: Award },
-                    ].map(item => (
-                      <div key={item.label} className="flex items-center gap-2">
-                        <item.icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                        <span className="text-muted-foreground w-24 text-xs">{item.label}</span>
-                        <span className="font-medium text-foreground truncate">{item.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Biometric Enrollment Status */}
-                <div className="py-4 space-y-2 border-b border-border">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Biometric Enrollment</p>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      { key: 'fingerprint', label: 'Fingerprint', value: selectedEmployee.fingerprint, icon: Fingerprint, color: 'success' },
-                      { key: 'face', label: 'Face Recognition', value: selectedEmployee.face, icon: Eye, color: 'primary' },
-                      { key: 'palm', label: 'Palm Vein', value: selectedEmployee.palm, icon: Shield, color: 'info' },
-                      { key: 'vl_face', label: 'Visual Face', value: selectedEmployee.vl_face, icon: Award, color: 'warning' },
-                    ].map(item => {
-                      const isEnrolled = item.value && item.value !== '-' && item.value !== '0' && item.value !== 0;
-                      return (
-                        <div key={item.key} className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${isEnrolled ? 'bg-green-50 border-green-200' : 'bg-muted/50 border-border'}`}>
-                          <item.icon className={`w-4 h-4 ${isEnrolled ? 'text-success' : 'text-muted-foreground'}`} />
-                          <span className="text-xs font-medium text-foreground">{item.label}</span>
-                          <span className={`text-xs font-medium ${isEnrolled ? 'text-success' : 'text-muted-foreground'}`}>
-                            {isEnrolled ? 'Enrolled' : 'Not Enrolled'}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Feature Flags */}
-                <div className="py-4 space-y-2 border-b border-border">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Feature Access</p>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      { key: 'enable_att', label: 'Attendance', value: selectedEmployee.enable_att, icon: CheckCircle },
-                      { key: 'enable_overtime', label: 'Overtime', value: selectedEmployee.enable_overtime, icon: Clock },
-                      { key: 'enable_holiday', label: 'Holiday Work', value: selectedEmployee.enable_holiday, icon: CalendarDays },
-                    ].map(item => (
-                      <div key={item.key} className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border ${item.value ? 'bg-success-subtle border-success' : 'bg-muted/50 border-border'}`}>
-                        <item.icon className={`w-3.5 h-3.5 ${item.value ? 'text-success' : 'text-muted-foreground'}`} />
-                        <span className={`text-xs font-medium ${item.value ? 'text-success' : 'text-muted-foreground'}`}>
-                          {item.label}
-                        </span>
-                        <span className={`text-[10px] font-medium ${item.value ? 'text-success' : 'text-muted-foreground'}`}>
-                          {item.value ? 'Enabled' : 'Disabled'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                {/* Leave requests */}
-                <div className="py-4 border-b border-border">
-                  <div className="mb-3 flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-primary" />
-                    <p className="text-xs font-semibold text-foreground">Leave record</p>
-                  </div>
-                  {isLeaveLoading ? (
-                    <div className="flex items-center gap-2 py-3 text-xs text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading leave records…</div>
-                  ) : isLeaveError ? (
-                    <p className="py-2 text-xs text-destructive">Could not load leave records.</p>
-                  ) : (
-                    <>
-                      <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2.5">
-                        <div>
-                          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Leave status today</p>
-                          {leaveData?.current_leave_status?.type && (
-                            <p className="mt-1 text-xs text-foreground">
-                              {leaveData.current_leave_status.type} · {leaveData.current_leave_status.start_date} to {leaveData.current_leave_status.end_date}
-                            </p>
-                          ) || <p className="mt-1 text-xs text-muted-foreground">No leave request covering today</p>}
-                        </div>
-                        <span className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-                          leaveData?.current_leave_status?.status === "On Leave"
-                            ? "bg-warning-subtle text-warning"
-                            : leaveData?.current_leave_status?.status === "Pending Approval"
-                              ? "bg-info-subtle text-info"
-                              : "bg-success-subtle text-success"
-                        }`}>
-                          {leaveData?.current_leave_status?.status || "Not on Leave"}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
+                    {/* Personal Information */}
+                    <div className="space-y-2 border-b border-border pb-4">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Personal Information</p>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
                         {[
-                          { key: "annual_leave", title: "Annual leave", icon: Umbrella },
-                          { key: "sick_leave", title: "Sick leave", icon: HeartPulse },
-                        ].map(({ key, title, icon: Icon }) => {
-                          const item = leaveData?.summary?.[key] || { approved_days: 0, pending_days: 0, request_count: 0 };
+                          { label: "Employee ID", value: selectedEmployee.employee_id, icon: IdCard },
+                          { label: "Full Name", value: selectedEmployee.full_name, icon: User },
+                          { label: "Nickname", value: selectedEmployee.nickname || "—", icon: User },
+                          { label: "Gender", value: getGenderDisplay(selectedEmployee.gender), icon: User },
+                          { label: "Date of Birth", value: formatDate(selectedEmployee.birthday), icon: Calendar },
+                          { label: "Hire Date", value: formatDate(selectedEmployee.hire_date), icon: CalendarDays },
+                          { label: "Card No.", value: selectedEmployee.card_no || "—", icon: BadgeCheck },
+                          { label: "Nationality", value: selectedEmployee.national || "—", icon: Building2 },
+                        ].map(item => (
+                          <div key={item.label} className="flex items-center gap-2">
+                            <item.icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                            <span className="text-muted-foreground w-24 text-xs">{item.label}</span>
+                            <span className="font-medium text-foreground truncate">{item.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Contact Information */}
+                    <div className="space-y-2 border-b border-border pb-4">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Contact Information</p>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        {[
+                          { label: "Mobile", value: selectedEmployee.mobile || "—", icon: Phone },
+                          { label: "Office Phone", value: selectedEmployee.office_tel || "—", icon: Phone },
+                          { label: "Home Phone", value: selectedEmployee.contact_tel || "—", icon: Home },
+                          { label: "Email", value: selectedEmployee.email || "—", icon: Mail },
+                          { label: "Address", value: selectedEmployee.address || "—", icon: MapPinIcon },
+                          { label: "City", value: selectedEmployee.city || "—", icon: MapPinIcon },
+                          { label: "Postcode", value: selectedEmployee.postcode || "—", icon: MapPinIcon },
+                        ].map(item => (
+                          <div key={item.label} className="flex items-center gap-2 col-span-1">
+                            <item.icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                            <span className="text-muted-foreground w-24 text-xs">{item.label}</span>
+                            <span className="font-medium text-foreground truncate">{item.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Employment Details */}
+                    <div className="space-y-2 border-b border-border pb-4">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Employment Details</p>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        {[
+                          { label: "Department", value: getDepartmentName(selectedEmployee.department), icon: Briefcase },
+                          { label: "Position", value: selectedEmployee.position !== 'Not specified' ? selectedEmployee.position : "—", icon: Briefcase },
+                          { label: "Employee Type", value: selectedEmployee.emp_type || "—", icon: BadgeCheck },
+                          { label: "Verify Mode", value: selectedEmployee.verify_mode ? String(selectedEmployee.verify_mode) : "—", icon: Shield },
+                          { label: "Enroll SN", value: selectedEmployee.enroll_sn || "—", icon: FileText },
+                          { label: "Dev Privilege", value: selectedEmployee.dev_privilege ? String(selectedEmployee.dev_privilege) : "—", icon: ShieldCheck },
+                          { label: "App Status", value: selectedEmployee.app_status ? String(selectedEmployee.app_status) : "—", icon: Award },
+                          { label: "App Role", value: selectedEmployee.app_role ? String(selectedEmployee.app_role) : "—", icon: Award },
+                        ].map(item => (
+                          <div key={item.label} className="flex items-center gap-2">
+                            <item.icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                            <span className="text-muted-foreground w-24 text-xs">{item.label}</span>
+                            <span className="font-medium text-foreground truncate">{item.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Biometric Enrollment Status */}
+                    <div className="space-y-2 border-b border-border pb-4">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Biometric Enrollment</p>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { key: 'fingerprint', label: 'Fingerprint', value: selectedEmployee.fingerprint, icon: Fingerprint, color: 'success' },
+                          { key: 'face', label: 'Face Recognition', value: selectedEmployee.face, icon: Eye, color: 'primary' },
+                          { key: 'palm', label: 'Palm Vein', value: selectedEmployee.palm, icon: Shield, color: 'info' },
+                          { key: 'vl_face', label: 'Visual Face', value: selectedEmployee.vl_face, icon: Award, color: 'warning' },
+                        ].map(item => {
+                          const isEnrolled = item.value && item.value !== '-' && item.value !== '0' && item.value !== 0;
                           return (
-                            <div key={key} className="rounded-lg bg-muted/60 p-2.5">
-                              <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-foreground"><Icon className="h-3.5 w-3.5 text-primary" />{title}</div>
-                              <p className="text-xs text-muted-foreground">{item.approved_days} approved day{item.approved_days === 1 ? "" : "s"}</p>
-                              <p className="text-[10px] text-muted-foreground">{item.pending_days} pending · {item.request_count} request{item.request_count === 1 ? "" : "s"}</p>
-                            </div>
+                            <Badge
+                              key={item.key}
+                              variant="outline"
+                              className={`gap-1 px-2 py-1.5 ${isEnrolled ? `border-${item.color} text-${item.color} bg-${item.color}-subtle` : 'border-muted text-muted-foreground bg-muted'}`}
+                            >
+                              <item.icon className="w-3.5 h-3.5" />
+                              <span className="text-xs font-medium">{item.label}</span>
+                              <span className="text-[10px] font-medium">{isEnrolled ? 'Enrolled' : 'Not Enrolled'}</span>
+                            </Badge>
                           );
                         })}
                       </div>
-                      {leaveData?.requests?.length ? (
-                        <div className="mt-3 max-h-48 space-y-2 overflow-y-auto">
-                          {leaveData.requests.map((leave: any) => (
-                            <div key={leave.id} className="flex items-start justify-between gap-2 rounded-md border border-border/70 p-2">
-                              <div className="min-w-0">
-                                <p className="text-xs font-medium text-foreground">{leave.type}</p>
-                                <p className="mt-0.5 text-[10px] text-muted-foreground">{leave.start_date} to {leave.end_date} · {leave.days} day{leave.days === 1 ? "" : "s"}</p>
-                              </div>
-                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${leave.status === "Approved" ? "bg-success-subtle text-success" : leave.status === "Pending" ? "bg-warning-subtle text-warning" : "bg-muted text-muted-foreground"}`}>{leave.status}</span>
+                    </div>
+
+                    {/* Feature Flags */}
+                    <div className="space-y-2 border-b border-border pb-4">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Feature Access</p>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { key: 'enable_att', label: 'Attendance', value: selectedEmployee.enable_att, icon: CheckCircle },
+                          { key: 'enable_overtime', label: 'Overtime', value: selectedEmployee.enable_overtime, icon: Clock },
+                          { key: 'enable_holiday', label: 'Holiday Work', value: selectedEmployee.enable_holiday, icon: CalendarDays },
+                        ].map(item => (
+                          <Badge
+                            key={item.key}
+                            variant="outline"
+                            className={`gap-1 px-2 py-1.5 ${item.value ? 'border-success text-success bg-success-subtle' : 'border-muted text-muted-foreground bg-muted'}`}
+                          >
+                            <item.icon className="w-3.5 h-3.5" />
+                            <span className="text-xs font-medium">{item.label}</span>
+                            <span className="text-[10px] font-medium">{item.value ? 'Enabled' : 'Disabled'}</span>
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Leave requests */}
+                    <div className="space-y-3 border-b border-border pb-4">
+                      <div className="flex items-center gap-2">
+                        <CalendarDays className="h-4 w-4 text-primary" />
+                        <p className="text-xs font-semibold text-foreground">Leave record</p>
+                      </div>
+                      {isLeaveLoading ? (
+                        <div className="flex items-center gap-2 py-3 text-xs text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading leave records…</div>
+                      ) : isLeaveError ? (
+                        <p className="py-2 text-xs text-destructive">Could not load leave records.</p>
+                      ) : (
+                        <>
+                          <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2.5">
+                            <div>
+                              <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Leave status today</p>
+                              {leaveData?.current_leave_status?.type && (
+                                <p className="mt-1 text-xs text-foreground">
+                                  {leaveData.current_leave_status.type} · {leaveData.current_leave_status.start_date} to {leaveData.current_leave_status.end_date}
+                                </p>
+                              ) || <p className="mt-1 text-xs text-muted-foreground">No leave request covering today</p>}
                             </div>
-                          ))}
-                        </div>
-                      ) : <p className="mt-3 text-xs text-muted-foreground">No leave requests recorded.</p>}
-                    </>
-                  )}
-                </div>
-                {/* Weekly attendance */}
-                <div className="pt-4">
-                  <p className="text-xs font-semibold text-foreground mb-3">This Week's Attendance</p>
-                  <div className="flex gap-2 justify-between">
-                    {weeklyData.map(w => (
-                      <div key={w.day} className="flex flex-col items-center gap-1.5">
-                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-medium ${
-                          w.status === "Present" ? "bg-success-subtle text-success" :
-                          w.status === "Absent" ? "bg-danger-subtle text-danger" : "bg-warning-subtle text-warning"
-                        }`}>
-                          {w.status === "Present" ? "P" : w.status === "Absent" ? "A" : "L"}
-                        </div>
-                        <span className="text-[10px] text-muted-foreground">{w.day}</span>
+                            <Badge variant="outline" className={
+                              leaveData?.current_leave_status?.status === "On Leave" ? "border-warning text-warning bg-warning-subtle" :
+                              leaveData?.current_leave_status?.status === "Pending Approval" ? "border-info text-info bg-info-subtle" :
+                              "border-success text-success bg-success-subtle"
+                            }>
+                              {leaveData?.current_leave_status?.status || "Not on Leave"}
+                            </Badge>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            {[
+                              { key: "annual_leave", title: "Annual leave", icon: Umbrella },
+                              { key: "sick_leave", title: "Sick leave", icon: HeartPulse },
+                            ].map(({ key, title, icon: Icon }) => {
+                              const item = leaveData?.summary?.[key] || { approved_days: 0, pending_days: 0, request_count: 0 };
+                              return (
+                                <div key={key} className="rounded-lg bg-muted/60 p-2.5">
+                                  <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-foreground"><Icon className="h-3.5 w-3.5 text-primary" />{title}</div>
+                                  <p className="text-xs text-muted-foreground">{item.approved_days} approved day{item.approved_days === 1 ? "" : "s"}</p>
+                                  <p className="text-[10px] text-muted-foreground">{item.pending_days} pending · {item.request_count} request{item.request_count === 1 ? "" : "s"}</p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                          {leaveData?.requests?.length ? (
+                            <div className="max-h-48 space-y-2 overflow-y-auto">
+                              {leaveData.requests.map((leave: any) => (
+                                <div key={leave.id} className="flex items-start justify-between gap-2 rounded-md border border-border/70 p-2">
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-medium text-foreground">{leave.type}</p>
+                                    <p className="mt-0.5 text-[10px] text-muted-foreground">{leave.start_date} to {leave.end_date} · {leave.days} day{leave.days === 1 ? "" : "s"}</p>
+                                  </div>
+                                  <Badge variant="outline" className={
+                                    leave.status === "Approved" ? "border-success text-success bg-success-subtle" :
+                                    leave.status === "Pending" ? "border-warning text-warning bg-warning-subtle" :
+                                    "border-muted text-muted-foreground bg-muted"
+                                  }>
+                                    {leave.status}
+                                  </Badge>
+                                </div>
+                              ))}
+                            </div>
+                          ) : <p className="mt-3 text-xs text-muted-foreground">No leave requests recorded.</p>}
+                        </>
+                      )}
+                    </div>
+
+                    {/* Weekly attendance */}
+                    <div className="space-y-3">
+                      <p className="text-xs font-semibold text-foreground">This Week's Attendance</p>
+                      <div className="flex gap-2 justify-between">
+                        {weeklyData.map(w => (
+                          <div key={w.day} className="flex flex-col items-center gap-1.5">
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-medium ${
+                              w.status === "Present" ? "bg-success-subtle text-success" :
+                              w.status === "Absent" ? "bg-danger-subtle text-danger" : "bg-warning-subtle text-warning"
+                            }`}>
+                              {w.status === "Present" ? "P" : w.status === "Absent" ? "A" : "L"}
+                            </div>
+                            <span className="text-[10px] text-muted-foreground">{w.day}</span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                  <div className="mt-3 grid grid-cols-3 gap-2">
-                    {[
-                      { label: "Present", value: 3, color: "text-success" },
-                      { label: "Absent", value: 1, color: "text-danger" },
-                      { label: "Late", value: 1, color: "text-warning" },
-                    ].map(s => (
-                      <div key={s.label} className="text-center bg-muted rounded-lg py-2">
-                        <p className={`text-lg font-bold ${s.color}`}>{s.value}</p>
-                        <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { label: "Present", value: 3, color: "text-success" },
+                          { label: "Absent", value: 1, color: "text-danger" },
+                          { label: "Late", value: 1, color: "text-warning" },
+                        ].map(s => (
+                          <div key={s.label} className="text-center bg-muted rounded-lg py-2">
+                            <p className={`text-lg font-bold ${s.color}`}>{s.value}</p>
+                            <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    </div>
+                  </CardContent>
+                </div>
+              ) : (
+                <CardContent className="flex flex-col items-center justify-center h-full min-h-[400px] text-center p-6">
+                  <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-3">
+                    <Search className="w-7 h-7 text-muted-foreground" />
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center">
-                <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-3">
-                  <Search className="w-7 h-7 text-muted-foreground" />
-                </div>
-                <p className="text-sm font-medium text-foreground">Select an Employee</p>
-                <p className="text-xs text-muted-foreground mt-1 max-w-[160px]">
-                  Click any row to view employee profile and attendance details
-                </p>
-              </div>
-            )}
+                  <p className="text-sm font-medium text-foreground">Select an Employee</p>
+                  <p className="text-xs text-muted-foreground mt-1 max-w-[160px]">
+                    Click any row to view employee profile and attendance details
+                  </p>
+                </CardContent>
+              )}
+            </Card>
           </div>
         </div>
       </div>

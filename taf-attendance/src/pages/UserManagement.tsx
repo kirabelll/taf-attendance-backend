@@ -13,18 +13,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableFooter } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { toast, Toaster } from "sonner";
 
 const ROLE_COLORS: Record<string, string> = {
-  admin: "bg-purple-100 text-purple-800 border-purple-200",
-  manager: "bg-blue-100 text-blue-800 border-blue-200",
-  hr: "bg-green-100 text-green-800 border-green-200",
-  employee: "bg-gray-100 text-gray-800 border-gray-200",
-  viewer: "bg-slate-100 text-slate-800 border-slate-200",
+  admin: "border-purple-200 text-purple-800 bg-purple-100 dark:bg-purple-900/30 dark:text-purple-300",
+  manager: "border-blue-200 text-blue-800 bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300",
+  hr: "border-green-200 text-green-800 bg-green-100 dark:bg-green-900/30 dark:text-green-300",
+  employee: "border-gray-200 text-gray-800 bg-gray-100 dark:bg-gray-800 dark:text-gray-300",
+  viewer: "border-slate-200 text-slate-800 bg-slate-100 dark:bg-slate-800 dark:text-slate-300",
 };
 
 const ROLE_LABELS: Record<string, string> = {
@@ -37,7 +38,7 @@ const ROLE_LABELS: Record<string, string> = {
 
 function RoleBadge({ role }: { role: string }) {
   return (
-    <Badge className={ROLE_COLORS[role] || ROLE_COLORS.employee} variant="outline">
+    <Badge variant="outline" className={ROLE_COLORS[role] || ROLE_COLORS.employee}>
       {ROLE_LABELS[role] || role}
     </Badge>
   );
@@ -51,20 +52,33 @@ function UserRow({ user, onEdit, onDelete, canManage }: {
 }) {
   if (!canManage) return null;
 
+  const initials = (user.full_name || user.email).split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+
   return (
-    <TableRow>
-      <TableCell className="font-medium">{user.full_name || user.email}</TableCell>
-      <TableCell>{user.email}</TableCell>
-      <TableCell><RoleBadge role={user.role} /></TableCell>
-      <TableCell>{user.department || "-"}</TableCell>
-      <TableCell>{user.position || "-"}</TableCell>
-      <TableCell>
+    <tr className="border-b border-border/40 hover:bg-muted/30 transition-colors">
+      <td className="py-3 px-3 first:pl-0">
+        <div className="flex items-center gap-3">
+          <Avatar className="h-8 w-8">
+            <AvatarFallback className="text-xs font-bold bg-gradient-to-br from-primary to-primary-glow text-primary-foreground">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <p className="font-medium text-foreground">{user.full_name || user.email}</p>
+            <p className="text-xs text-muted-foreground">{user.email}</p>
+          </div>
+        </div>
+      </td>
+      <td className="py-3 px-3"><RoleBadge role={user.role} /></td>
+      <td className="py-3 px-3 text-muted-foreground">{user.department || "—"}</td>
+      <td className="py-3 px-3 text-muted-foreground">{user.position || "—"}</td>
+      <td className="py-3 px-3">
         <Badge variant={user.is_active ? "success" : "destructive"} className="text-xs">
           {user.is_active ? "Active" : "Inactive"}
         </Badge>
-      </TableCell>
-      <TableCell className="text-right">
-        <div className="flex items-center justify-end gap-2">
+      </td>
+      <td className="py-3 px-3 text-right">
+        <div className="flex items-center justify-end gap-1">
           <Button variant="ghost" size="icon" onClick={() => onEdit(user)} title="Edit user">
             <Edit className="w-4 h-4" />
           </Button>
@@ -72,8 +86,8 @@ function UserRow({ user, onEdit, onDelete, canManage }: {
             <Trash2 className="w-4 h-4" />
           </Button>
         </div>
-      </TableCell>
-    </TableRow>
+      </td>
+    </tr>
   );
 }
 
@@ -157,7 +171,7 @@ export default function UserManagement() {
     setDialogOpen(true);
   };
 
-  const handleEdit = (user: User) => {
+  const handleEdit = (user: UserType) => {
     setEditingUser(user);
     setFormData({
       name: user.full_name,
@@ -173,7 +187,7 @@ export default function UserManagement() {
     setDialogOpen(true);
   };
 
-  const handleDelete = (user: User) => {
+  const handleDelete = (user: UserType) => {
     setDeleteConfirm(user);
   };
 
@@ -239,79 +253,86 @@ export default function UserManagement() {
   };
 
   const canManageRole = (role: string) => manageableRoles.includes(role);
-  const canManageUser = (user: User) => canManageRole(user.role);
+  const canManageUser = (user: UserType) => canManageRole(user.role);
 
   return (
     <AppLayout>
-      <div className="space-y-5 animate-fade-in">
-        {/* Header */}
-        <div className="flex items-center justify-between">
+      <div className="space-y-6 animate-fade-in">
+        {/* Page Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-foreground">User Management</h1>
-            <p className="text-muted-foreground mt-1">Manage user accounts, roles, and permissions</p>
+            <p className="text-sm text-muted-foreground mt-1">Manage user accounts, roles, and permissions</p>
           </div>
-          <Button onClick={handleOpenCreate} className="bg-primary text-primary-foreground shadow-primary">
-            <Plus className="w-4 h-4 mr-2" />
+          <Button onClick={handleOpenCreate} className="bg-primary text-primary-foreground shadow-primary gap-2">
+            <Plus className="w-4 h-4" />
             Add User
           </Button>
         </div>
 
         {/* Filters */}
-        <div className="stat-card flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search users..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 h-10"
-            />
-          </div>
-          <Select value={roleFilter} onValueChange={setRoleFilter}>
-            <SelectTrigger className="w-full sm:w-48">
-              <SelectValue placeholder="All Roles" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Roles</SelectItem>
-              {availableRoles.map(role => (
-                <SelectItem key={role.role} value={role.role}>
-                  {role.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <Card className="stat-card">
+          <CardContent className="p-4">
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="relative flex-1 max-w-md">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search users..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-10 h-10"
+                />
+              </div>
+              <Select value={roleFilter} onValueChange={setRoleFilter}>
+                <SelectTrigger className="w-full sm:w-48 h-10">
+                  <SelectValue placeholder="All Roles" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Roles</SelectItem>
+                  {availableRoles.map(role => (
+                    <SelectItem key={role.role} value={role.role}>
+                      {role.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Users Table */}
-        <div className="stat-card">
-          {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-            </div>
-          ) : filteredUsers.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <User className="w-12 h-12 text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">No users found</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {search || roleFilter !== "all" ? "Try adjusting your filters" : "Click 'Add User' to create the first user"}
-              </p>
-            </div>
-          ) : (
-            <>
+        <Card className="stat-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold">Users</CardTitle>
+            <CardDescription className="text-xs">Showing {filteredUsers.length} of {users.length} users</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-0">
+            {loading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+              </div>
+            ) : filteredUsers.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <User className="w-12 h-12 text-muted-foreground mb-4" />
+                <p className="text-muted-foreground">No users found</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {search || roleFilter !== "all" ? "Try adjusting your filters" : "Click 'Add User' to create the first user"}
+                </p>
+              </div>
+            ) : (
               <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-b border-border">
-                      <TableHead>Name</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Role</TableHead>
-                      <TableHead>Department</TableHead>
-                      <TableHead>Position</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left text-xs font-medium text-muted-foreground py-3 px-3 first:pl-0">User</th>
+                      <th className="text-left text-xs font-medium text-muted-foreground py-3 px-3">Role</th>
+                      <th className="text-left text-xs font-medium text-muted-foreground py-3 px-3">Department</th>
+                      <th className="text-left text-xs font-medium text-muted-foreground py-3 px-3">Position</th>
+                      <th className="text-left text-xs font-medium text-muted-foreground py-3 px-3">Status</th>
+                      <th className="text-right text-xs font-medium text-muted-foreground py-3 px-3">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
                     {filteredUsers.map(user => (
                       <UserRow
                         key={user.id}
@@ -321,38 +342,35 @@ export default function UserManagement() {
                         canManage={canManageUser(user)}
                       />
                     ))}
-                  </TableBody>
-                  <TableFooter>
-                    <TableRow>
-                      <TableCell colSpan={7} className="text-muted-foreground text-sm">
-                        Showing {filteredUsers.length} of {users.length} users
-                      </TableCell>
-                    </TableRow>
-                  </TableFooter>
-                </Table>
+                  </tbody>
+                </table>
               </div>
-            </>
-          )}
-        </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Permissions Reference */}
-        <div className="stat-card">
-          <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-            <Shield className="w-4 h-4" />
-            Role Permissions Overview
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-            {availableRoles.map(role => (
-              <div key={role.role} className="p-3 rounded-lg border border-border bg-card">
-                <div className="flex items-center gap-2 mb-2">
-                  <RoleBadge role={role.role} />
-                  {role.role === 'admin' && <span className="text-xs text-muted-foreground">(Full Access)</span>}
+        <Card className="stat-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <Shield className="w-4 h-4" />
+              Role Permissions Overview
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+              {availableRoles.map(role => (
+                <div key={role.role} className="p-3 rounded-lg border border-border bg-card">
+                  <div className="flex items-center gap-2 mb-2">
+                    <RoleBadge role={role.role} />
+                    {role.role === 'admin' && <span className="text-xs text-muted-foreground">(Full Access)</span>}
+                  </div>
+                  <p className="text-muted-foreground">Level: {role.level}</p>
                 </div>
-                <p className="text-muted-foreground">Level: {role.level}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Create/Edit User Dialog */}

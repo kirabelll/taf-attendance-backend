@@ -51,7 +51,7 @@ openssl rand -base64 32
 | `POSTGRES_PASSWORD` | `mySecurePass123` | ✅ Yes |
 | `DJANGO_SECRET_KEY` | `long-random-string` | ✅ Yes |
 | `DJANGO_ALLOWED_HOSTS` | `attendance.com` | ✅ Yes |
-| `BIOTIME_URL` | `http://172.16.10.250:8002` | ✅ Yes |
+| `BIOTIME_URL` | `http://172.16.21.250:8002` | ✅ Yes |
 | `BIOTIME_USERNAME` | `admin` | ✅ Yes |
 | `BIOTIME_PASSWORD` | `password123` | ✅ Yes |
 

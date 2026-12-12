@@ -90,11 +90,16 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:8080",
     "http://127.0.0.1:3000",
     "http://127.0.0.1:8080",
+    "http://172.16.10.96",          # LAN IP
+    "http://172.16.10.96:8080",     # LAN IP with port
 ]
 
-# Add your domain here when deployed
+# Allow LAN IPs (172.16.x.x, 192.168.x.x, 10.x.x.x)
 CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^https://.*\.your-domain\.com$",
+    r"^http://172\.16\.\d+\.\d+(:\d+)?$",
+    r"^http://192\.168\.\d+\.\d+(:\d+)?$",
+    r"^http://10\.\d+\.\d+\.\d+(:\d+)?$",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -157,7 +162,7 @@ LOGGING = {
 os.makedirs(os.path.join(BASE_DIR, 'logs'), exist_ok=True)
 
 # BioTime Configuration
-BIOTIME_URL = os.environ.get('BIOTIME_URL', 'http://172.16.10.250:8002')
+BIOTIME_URL = os.environ.get('BIOTIME_URL', 'http://172.16.21.250:8002')
 BIOTIME_USERNAME = os.environ.get('BIOTIME_USERNAME', '')
 BIOTIME_PASSWORD = os.environ.get('BIOTIME_PASSWORD', '')
 

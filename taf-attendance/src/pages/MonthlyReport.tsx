@@ -1,9 +1,15 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, Download, LoaderCircle, Search, Users, Clock3, UserCheck, UserX, List, Table, ChevronRight, Briefcase, User, MapPin, TrendingUp, AlertTriangle } from "lucide-react";
+import { CalendarDays, Download, LoaderCircle, Search, Users, Clock3, UserCheck, UserX, List, Table2, ChevronRight, Briefcase, User, MapPin, TrendingUp, AlertTriangle, ChevronDown } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useAttendanceByDate, useEmployees } from "@/hooks/useAttendanceData";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 type AttendanceRecord = {
   employee_id: string;
@@ -230,19 +236,21 @@ export default function MonthlyReport() {
         }`}
       >
         <div className="flex items-center gap-4 flex-1 min-w-0">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground text-sm font-bold flex-shrink-0 shadow-primary/20">
-            {row.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()}
-          </div>
+          <Avatar className="h-12 w-12">
+            <AvatarFallback className="text-sm font-bold bg-gradient-to-br from-primary to-primary-glow text-primary-foreground">
+              {row.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
               <div>
                 <p className="font-semibold text-foreground truncate">{row.name}</p>
                 <p className="text-xs font-mono text-muted-foreground">{row.employee_id}</p>
               </div>
-              {row.position && <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">{row.position}</span>}
-              <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium ${rateBg} ${rateColor}`}>
+              {row.position && <Badge variant="outline" className="text-xs">{row.position}</Badge>}
+              <Badge variant="outline" className={`${rateBg} ${rateColor} text-[10px]`}>
                 {row.attendance_rate.toFixed(1)}%
-              </span>
+              </Badge>
             </div>
 
             <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
@@ -328,9 +336,9 @@ export default function MonthlyReport() {
               <td className="px-4 py-3">{row.working_hours.toFixed(2)} hr</td>
               <td className="px-4 py-3">{row.overtime_hours > 0 ? row.overtime_hours.toFixed(2) + " hr" : "—"}</td>
               <td className="px-4 py-3 font-medium">
-                <span className={`px-2 py-1 rounded-full text-xs ${getRateBg(row.attendance_rate)} ${getRateColor(row.attendance_rate)}`}>
+                <Badge variant="outline" className={`${getRateBg(row.attendance_rate)} ${getRateColor(row.attendance_rate)} text-xs`}>
                   {row.attendance_rate.toFixed(1)}%
-                </span>
+                </Badge>
               </td>
             </tr>
           ))}
@@ -346,113 +354,125 @@ export default function MonthlyReport() {
     const emp = selectedEmployee;
     return (
       <div className="animate-fade-in">
-        <div className="flex items-center justify-between mb-4">
-          <p className="text-sm font-semibold text-foreground">Employee Details</p>
-          <button onClick={() => setSelectedEmployeeId(null)} className="p-1 rounded hover:bg-muted">
-            <ChevronRight className="w-4 h-4 text-muted-foreground" />
-          </button>
-        </div>
-        <div className="flex flex-col items-center text-center pb-4 border-b border-border">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground text-xl font-bold mb-3 shadow-primary">
-            {emp.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()}
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-sm font-semibold">Employee Details</CardTitle>
+            <Button variant="ghost" size="icon" onClick={() => setSelectedEmployeeId(null)}>
+              <ChevronDown className="w-4 h-4 text-muted-foreground" />
+            </Button>
           </div>
-          <p className="text-base font-bold text-foreground">{emp.name}</p>
-          <p className="text-sm text-muted-foreground">{emp.position || "—"}</p>
-          <span className="mt-2 text-xs bg-primary-subtle text-primary px-2.5 py-1 rounded-full font-medium">
-            {emp.department || "—"}
-          </span>
-        </div>
-        <div className="py-4 space-y-3 border-b border-border grid grid-cols-2 gap-2">
-          {[
-            { label: "Employee ID", value: emp.employee_id, icon: User },
-            { label: "Department", value: emp.department || "—", icon: Briefcase },
-            { label: "Position", value: emp.position || "—", icon: Briefcase },
-          ].map(item => (
-            <div key={item.label} className="flex items-center gap-2 text-sm">
-              <item.icon className="w-4 h-4 text-muted-foreground" />
-              <span className="text-muted-foreground">{item.label}</span>
-              <span className="font-medium text-foreground">{item.value}</span>
+        </CardHeader>
+        <CardContent className="pt-0 space-y-4">
+          <div className="flex flex-col items-center text-center pb-4 border-b border-border">
+            <Avatar className="h-16 w-16">
+              <AvatarFallback className="text-xl font-bold bg-gradient-to-br from-primary to-primary-glow text-primary-foreground">
+                {emp.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <p className="text-base font-bold text-foreground mt-3">{emp.name}</p>
+            <p className="text-sm text-muted-foreground">{emp.position || "—"}</p>
+            <Badge variant="outline" className="mt-2 text-xs">
+              {emp.department || "—"}
+            </Badge>
+          </div>
+          <div className="py-2 space-y-2 border-b border-border grid grid-cols-2 gap-2">
+            {[
+              { label: "Employee ID", value: emp.employee_id, icon: User },
+              { label: "Department", value: emp.department || "—", icon: Briefcase },
+              { label: "Position", value: emp.position || "—", icon: Briefcase },
+            ].map(item => (
+              <div key={item.label} className="flex items-center gap-2 text-sm">
+                <item.icon className="w-4 h-4 text-muted-foreground" />
+                <span className="text-muted-foreground">{item.label}</span>
+                <span className="font-medium text-foreground">{item.value}</span>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-4">
+            <p className="text-xs font-semibold text-foreground">Monthly Summary</p>
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              {[
+                { label: "Present", value: emp.present, color: "text-success", icon: UserCheck },
+                { label: "Absent", value: emp.absent, color: "text-danger", icon: UserX },
+                { label: "Late", value: emp.late, color: "text-warning", icon: Clock3 },
+              ].map(s => (
+                <div key={s.label} className="text-center bg-muted rounded-lg py-2">
+                  <s.icon className={`h-4 w-4 ${s.color} mx-auto mb-1`} />
+                  <p className={`text-lg font-bold ${s.color}`}>{s.value}</p>
+                  <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className="py-4">
-          <p className="text-xs font-semibold text-foreground mb-3">Monthly Summary</p>
-          <div className="grid grid-cols-3 gap-2 mb-4">
-            {[
-              { label: "Present", value: emp.present, color: "text-success", icon: UserCheck },
-              { label: "Absent", value: emp.absent, color: "text-danger", icon: UserX },
-              { label: "Late", value: emp.late, color: "text-warning", icon: Clock3 },
-            ].map(s => (
-              <div key={s.label} className="text-center bg-muted rounded-lg py-2">
-                <s.icon className={`h-4 w-4 ${s.color} mx-auto mb-1`} />
-                <p className={`text-lg font-bold ${s.color}`}>{s.value}</p>
-                <p className="text-[10px] text-muted-foreground">{s.label}</p>
-              </div>
-            ))}
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              {[
+                { label: "Work Hours", value: emp.working_hours.toFixed(1) + "h", icon: Clock3 },
+                { label: "Overtime", value: emp.overtime_hours.toFixed(1) + "h", icon: AlertTriangle, color: emp.overtime_hours > 0 ? "text-warning" : "text-muted-foreground" },
+                { label: "Lunch Break", value: emp.lunch_break_hours.toFixed(1) + "h", icon: Clock3 },
+              ].map(s => (
+                <div key={s.label} className="text-center bg-muted rounded-lg py-2">
+                  <s.icon className={`h-4 w-4 ${(s as any).color || "text-muted-foreground"} mx-auto mb-1`} />
+                  <p className="text-lg font-bold text-foreground">{s.value}</p>
+                  <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                </div>
+              ))}
+            </div>
+            <div className="text-center bg-muted rounded-lg py-2">
+              <p className="text-[10px] text-muted-foreground">Attendance Rate</p>
+              <p className={`text-2xl font-bold ${getRateColor(emp.attendance_rate)}`}>{emp.attendance_rate.toFixed(1)}%</p>
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 mb-4">
-            {[
-              { label: "Work Hours", value: emp.working_hours.toFixed(1) + "h", icon: Clock3 },
-              { label: "Overtime", value: emp.overtime_hours.toFixed(1) + "h", icon: AlertTriangle, color: emp.overtime_hours > 0 ? "text-warning" : "text-muted-foreground" },
-              { label: "Lunch Break", value: emp.lunch_break_hours.toFixed(1) + "h", icon: Clock3 },
-            ].map(s => (
-              <div key={s.label} className="text-center bg-muted rounded-lg py-2">
-                <s.icon className={`h-4 w-4 ${(s as any).color || "text-muted-foreground"} mx-auto mb-1`} />
-                <p className="text-lg font-bold text-foreground">{s.value}</p>
-                <p className="text-[10px] text-muted-foreground">{s.label}</p>
-              </div>
-            ))}
-          </div>
-          <div className="text-center bg-muted rounded-lg py-2">
-            <p className="text-[10px] text-muted-foreground">Attendance Rate</p>
-            <p className={`text-2xl font-bold ${getRateColor(emp.attendance_rate)}`}>{emp.attendance_rate.toFixed(1)}%</p>
-          </div>
-        </div>
+        </CardContent>
       </div>
     );
   };
 
   return (
     <AppLayout>
-      <div className="space-y-5 animate-fade-in">
-        {/* Header with Filters and View Toggle */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+      <div className="space-y-6 animate-fade-in">
+        {/* Page Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Monthly Attendance Report</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Employee attendance totals for {monthLabel}. Paid leave counts as present; unpaid leave is listed separately. Weekend days are excluded from absence totals.</p>
+            <h1 className="text-2xl font-bold text-foreground">Monthly Attendance Report</h1>
+            <p className="text-sm text-muted-foreground mt-1">Employee attendance totals for {monthLabel}. Paid leave counts as present; unpaid leave is listed separately. Weekend days are excluded from absence totals.</p>
           </div>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="space-y-1.5">
-              <span className="text-xs font-medium text-muted-foreground">Report month</span>
-              <span className="flex h-10 items-center gap-2 rounded-md border border-input bg-background px-3">
-                <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                <input aria-label="Select report month" type="month" value={month} onChange={(event) => setMonth(event.target.value)} className="bg-transparent text-sm text-foreground outline-none" />
-              </span>
-            </label>
-            <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
-              <button
-                onClick={() => setViewMode("list")}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === "list" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <List className="w-4 h-4 mr-1" /> List
-              </button>
-              <button
-                onClick={() => setViewMode("table")}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === "table" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Table className="w-4 h-4 mr-1" /> Table
-              </button>
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs text-muted-foreground flex items-center gap-1">
+                <CalendarDays className="w-3.5 h-3.5" /> Report Month
+              </Label>
+              <Input
+                type="month"
+                value={month}
+                onChange={(event) => setMonth(event.target.value)}
+                className="h-10"
+              />
             </div>
-            <Button variant="outline" onClick={() => downloadCsv(filtered, month)} disabled={!filtered.length}>
-              <Download className="mr-2 h-4 w-4" /> Export CSV
+            <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
+              <Button
+                variant={viewMode === "list" ? "default" : "ghost"}
+                onClick={() => setViewMode("list")}
+                className="px-3 py-1.5 gap-1"
+              >
+                <List className="w-4 h-4" />
+                <span className="hidden sm:inline">List</span>
+              </Button>
+              <Button
+                variant={viewMode === "table" ? "default" : "ghost"}
+                onClick={() => setViewMode("table")}
+                className="px-3 py-1.5 gap-1"
+              >
+                <Table2 className="w-4 h-4" />
+                <span className="hidden sm:inline">Table</span>
+              </Button>
+            </div>
+            <Button variant="outline" onClick={() => downloadCsv(filtered, month)} disabled={!filtered.length} className="gap-2">
+              <Download className="w-4 h-4" />
+              Export CSV
             </Button>
           </div>
         </div>
 
+        {/* Summary Stats */}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { label: "Employees", value: filtered.length, icon: Users, color: "text-primary" },
@@ -460,81 +480,112 @@ export default function MonthlyReport() {
             { label: "Absent Days", value: totals.absent, icon: UserX, color: "text-danger" },
             { label: "Late Arrivals", value: totals.late, icon: Clock3, color: "text-warning" },
           ].map((item) => (
-            <div key={item.label} className="stat-card flex items-center gap-3">
-              <item.icon className={`h-5 w-5 ${item.color}`} />
-              <div><p className="text-xs text-muted-foreground">{item.label}</p><p className="text-xl font-bold text-foreground">{item.value}</p></div>
-            </div>
+            <Card key={item.label} className="stat-card">
+              <CardContent className="p-5 flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-primary-subtle">
+                  <item.icon className={`w-5 h-5 ${item.color}`} />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{item.label}</p>
+                  <p className="text-xl font-bold text-foreground">{item.value}</p>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
           {/* Employee List/Table */}
-          <div className="xl:col-span-3 stat-card">
-            <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="font-semibold text-foreground">Employee monthly totals</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{workdays} weekdays in {monthLabel} · {totals.hours.toFixed(2)} working hours · {totals.otHours.toFixed(2)} overtime hours · {totals.lunchHours.toFixed(2)} lunch break hours</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative w-full sm:w-56">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search employee…" className="pl-9" />
-                </div>
-                <select aria-label="Filter monthly report by department" value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground">
-                  <option value="All">All departments</option>
-                  {departments.map((department) => <option key={department} value={department}>{department}</option>)}
-                </select>
-                <select aria-label="Filter monthly report by attendance status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground">
-                  {["All", "Present", "Absent", "Late", "On Leave"].map((status) => <option key={status}>{status}</option>)}
-                </select>
-              </div>
-            </div>
-
-            {isLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <LoaderCircle className="h-5 w-5 animate-spin text-muted-foreground" />
-              </div>
-            ) : !isLoading && (attendanceError || employeesError) ? (
-              <div className="text-center py-12 text-destructive">Could not load the monthly report. Check the backend connection.</div>
-            ) : (
-              <>
-                {viewMode === "list" ? (
-                  <div className="space-y-3 px-5 pb-5">
-                    {filtered.length > 0 ? (
-                      filtered.map((row) => (
-                        <EmployeeListItem
-                          row={row}
-                          isSelected={selectedEmployeeId === row.employee_id}
-                          onClick={() => setSelectedEmployeeId(row.employee_id)}
-                        />
-                      ))
-                    ) : (
-                      <div className="text-center py-12 text-muted-foreground">
-                        <Search className="mx-auto mb-2 w-8 h-8 text-muted-foreground/50" />
-                        <p>No employees match your filters.</p>
-                      </div>
-                    )}
+          <div className="xl:col-span-3">
+            <Card className="stat-card">
+              <CardHeader className="pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div>
+                    <CardTitle className="text-sm font-semibold">Employee Monthly Totals</CardTitle>
+                    <CardDescription className="text-xs">
+                      {workdays} weekdays in {monthLabel} · {totals.hours.toFixed(2)} working hours · {totals.otHours.toFixed(2)} overtime hours · {totals.lunchHours.toFixed(2)} lunch break hours
+                    </CardDescription>
                   </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative flex-1 min-w-[180px]">
+                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Search employee..."
+                        className="h-10 pl-9"
+                      />
+                    </div>
+                    <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+                      <SelectTrigger className="h-10 w-[160px]">
+                        <SelectValue placeholder="All departments" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="All">All departments</SelectItem>
+                        {departments.map((department) => <SelectItem key={department} value={department}>{department}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                      <SelectTrigger className="h-10 w-[140px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {["All", "Present", "Absent", "Late", "On Leave"].map((status) => <SelectItem key={status} value={status}>{status}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-0">
+                {isLoading ? (
+                  <div className="flex items-center justify-center py-12">
+                    <LoaderCircle className="w-5 h-5 animate-spin text-muted-foreground" />
+                  </div>
+                ) : !isLoading && (attendanceError || employeesError) ? (
+                  <div className="text-center py-12 text-destructive">Could not load the monthly report. Check the backend connection.</div>
                 ) : (
-                  <EmployeeTableView />
+                  <>
+                    {viewMode === "list" ? (
+                      <div className="space-y-2 p-5">
+                        {filtered.length > 0 ? (
+                          filtered.map((row) => (
+                            <EmployeeListItem
+                              row={row}
+                              isSelected={selectedEmployeeId === row.employee_id}
+                              onClick={() => setSelectedEmployeeId(row.employee_id)}
+                            />
+                          ))
+                        ) : (
+                          <div className="text-center py-12 text-muted-foreground">
+                            <Search className="mx-auto mb-2 w-8 h-8 text-muted-foreground/50" />
+                            <p>No employees match your filters.</p>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <EmployeeTableView />
+                    )}
+                  </>
                 )}
-              </>
-            )}
+              </CardContent>
+            </Card>
           </div>
 
           {/* Detail Panel */}
-          <div className="stat-card">
-            {DetailPanel() || (
-              <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center">
-                <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-3">
-                  <Users className="w-7 h-7 text-muted-foreground" />
-                </div>
-                <p className="text-sm font-medium text-foreground">Select an Employee</p>
-                <p className="text-xs text-muted-foreground mt-1 max-w-[160px]">
-                  Click any row to view detailed monthly attendance summary
-                </p>
-              </div>
-            )}
+          <div>
+            <Card className="stat-card">
+              {DetailPanel() || (
+                <CardContent className="flex flex-col items-center justify-center h-full min-h-[400px] text-center p-6">
+                  <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-3">
+                    <Users className="w-7 h-7 text-muted-foreground" />
+                  </div>
+                  <p className="text-sm font-medium text-foreground">Select an Employee</p>
+                  <p className="text-xs text-muted-foreground mt-1 max-w-[160px]">
+                    Click any row to view detailed monthly attendance summary
+                  </p>
+                </CardContent>
+              )}
+            </Card>
           </div>
         </div>
       </div>
